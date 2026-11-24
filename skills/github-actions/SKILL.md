@@ -167,6 +167,24 @@ organization internal なパッケージ（`@your-org/package-name` 等）を Gi
     NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
+#### pnpm で publish する場合: トークンは環境変数で渡す
+
+`pnpm publish` の認証は、`.npmrc` に書かず、そのコマンドの実行中だけ環境変数 `npm_config_//<registry host>/:_authToken` で渡す。トークンがファイルに残らない。
+
+```yaml
+- name: Publish to GitHub Packages
+  working-directory: packages/my-package
+  env:
+    NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  # 変数名に / と : を含むため、YAML の env: ではなく env コマンドで渡す
+  run: env "npm_config_//npm.pkg.github.com/:_authToken=$NODE_AUTH_TOKEN" pnpm publish --no-git-checks --tag latest
+```
+
+- **workspace 内のパッケージで `.npmrc` をパッケージのディレクトリに置いても読まれない。** pnpm はワークスペースのルートの `.npmrc`（とユーザーの `~/.npmrc`）しか読まないので、トークンが送られず `401 authentication token not provided` になる（pnpm 12 で確認）。
+- `pnpm config get '//<host>/:_authToken'` は、実際に使われる認証情報を正しく表示しないことがある。トークンが送られるかを確かめるときは、Authorization ヘッダーを記録するだけのローカルのダミー registry に向けて実際にリクエストする。
+- prerelease のバージョン（`0.0.0-...` など）を publish するときは `--tag` の指定が必須。
+- jactionlint の `use-trusted-publishing`（npm の trusted publishing を勧める指摘）は GitHub Packages では誤検知になる。GitHub Packages は trusted publishing に対応しておらず、`GITHUB_TOKEN` は長期間有効な認証情報でもない。理由を書いたうえで `.github/actionlint.yaml` の `paths.<file>.ignore` で抑える。
+
 ### 7. pnpm のセットアップ: バージョンに応じてアクションを選ぶ
 
 pnpm **v11 以降**では `pnpm/action-setup` ではなく `pnpm/setup` を使う。`pnpm/setup` は pnpm の自己完結型リリースバイナリを使い、npm 署名・チェックサム検証も行うためより安全。`pnpm/setup` は pnpm v11 以降専用（v10 以下では動かない）なので、対象プロジェクトの pnpm バージョンが v10 以下の場合は引き続き `pnpm/action-setup` を使う。
@@ -515,4 +533,5 @@ on:
 | fork PR でシークレットが使えない                    | セキュリティ制限                                             | `pull_request_target` + 明示的チェックアウト or Environments を使う                                       |
 | ワークフローが終わらない                            | `timeout-minutes` 未設定                                     | タイムアウトを設定する                                                                                    |
 | GitHub Packages のインストール失敗                  | 認証未設定                                                   | `setup-node` で `registry-url` と `scope` を設定し、`NODE_AUTH_TOKEN` を `env:` で渡す                    |
+| `pnpm publish` が `401 authentication token not provided` | workspace 内のパッケージのディレクトリに置いた `.npmrc` を pnpm が読まない | `env "npm_config_//<host>/:_authToken=$TOKEN" pnpm publish` で環境変数として渡す（6章参照）            |
 | jq の結果が `"null"` 文字列になり後続処理が失敗する | フィールドが null/存在しない場合に jq が `"null"` を出力する | jq フィルタに `// empty` を付けて空文字に変換するか、シェル側で `[ "$VAR" != "null" ]` を追加チェックする |
