@@ -77,6 +77,10 @@ This is global guidance for Claude Code.
 
 - Use git to revert changes; avoid manual modifications whenever possible.
 - **Important: Follow project conventions when writing comments, documentation, and commit messages (English or Japanese).**
+- **YOU MUST run `git switch`, `git checkout`, `git rebase`, and `git push` as a standalone Bash call; do not chain them with other commands via `&&`, `;`, `|`, or loops.**
+  - These commands are listed in the sandbox `excludedCommands`, which only applies when the whole command matches. When chained, they run inside the sandbox and fail partway (e.g. on protected paths such as `.claude/skills`), leaving the working tree in a half-updated state.
+  - Correct: `git rebase origin/main` (then run `git log --oneline -1` in a separate call)
+  - Incorrect: `git rebase origin/main && git log --oneline -1`
 
 ### Testing
 
