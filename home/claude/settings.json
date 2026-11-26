@@ -138,6 +138,9 @@
     "enabled": true,
     "excludedCommands": [
       "gh *",
+      "git checkout *",
+      "git push *",
+      "git rebase *",
       "git switch *"
     ],
     "filesystem": {
