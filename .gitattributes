@@ -1,3 +1,7 @@
 # 外部ツール(Claude Codeアプリ本体)が書き換える整形・キー順・model/effortLevelの
 # 変更でdiffが荒れないよう、コミット前にjqで正規化する
 home/claude/settings.json filter=jsonsort
+
+# Karabiner アプリが書き換える整形・キー順と、マシン固有の selected / machine_specific を
+# コミット前に jq で取り除く
+home/karabiner/karabiner.json filter=karabiner

@@ -42,6 +42,11 @@
 	; 外部ツールが整形・配列順・model/effortLevelを書き換えても差分が出ないよう index 側を正規化する
 	clean = jq -S 'walk(if type==\"array\" then sort else . end) | del(.model, .effortLevel)'
 
+[filter "karabiner"]
+	; Karabiner アプリが整形・キー順を書き換えても、マシンごとに選ぶプロファイル（JIS / US）や
+	; machine_specific が違っても差分が出ないよう index 側を正規化する。manipulators などは順序に意味があるので配列はソートしない
+	clean = jq -S 'del(.profiles[].selected, .machine_specific)'
+
 
 [url "https://github.com/"]
 	insteadOf = git@github.com:
