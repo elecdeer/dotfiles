@@ -138,6 +138,9 @@
     "enabled": true,
     "excludedCommands": [
       "gh *",
+      "git branch --set-upstream-to *",
+      "git branch --set-upstream-to=*",
+      "git branch -u *",
       "git checkout *",
       "git push *",
       "git rebase *",
