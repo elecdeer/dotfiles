@@ -11,8 +11,21 @@ case "$HOOK_EVENT" in
 WorktreeCreate)
   WT_NAME=$(printf '%s' "$INPUT" | jq -r '.name')
 
+  # ローカルの main は古いことがあるため、origin のデフォルトブランチを最新化して分岐元にする。
+  # origin が無い・fetch できない場合でも worktree 作成自体は止めない。
+  BASE_ARGS=()
+  if git remote get-url origin >/dev/null 2>&1; then
+    DEFAULT_BRANCH=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||') || true
+    DEFAULT_BRANCH=${DEFAULT_BRANCH:-main}
+    git fetch --quiet origin "$DEFAULT_BRANCH" >&2 || echo "warning: git fetch origin $DEFAULT_BRANCH failed" >&2
+    if git rev-parse --verify --quiet "refs/remotes/origin/$DEFAULT_BRANCH" >/dev/null; then
+      BASE_ARGS=(--base "origin/$DEFAULT_BRANCH")
+    fi
+  fi
+
   # gdn wt switch はworktreeの絶対パスのみをstdoutに出力する
-  WT_ABS_PATH=$(gdn wt switch "$WT_NAME")
+  # /bin/bash 3.2 では set -u 下で空配列の "${arr[@]}" が unbound 扱いになるため +展開で回避する
+  WT_ABS_PATH=$(gdn wt switch ${BASE_ARGS[@]+"${BASE_ARGS[@]}"} "$WT_NAME")
 
   if [ -z "$WT_ABS_PATH" ]; then
     echo "Failed to create worktree: gdn returned no path" >&2
