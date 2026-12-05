@@ -13,7 +13,6 @@ gdn = "github:elecdeer/git-gardener"
 "aqua:rossmacarthur/sheldon" = "0.8.5"
 "aqua:sharkdp/pastel" = "0.12.0"
 "aqua:ymtdzzz/otel-tui" = "0.7.5"
-apm = "0.35.0"
 ast-grep = "0.51.2"
 bat = "0.26.1"
 bun = "1.4.4"
@@ -60,3 +59,59 @@ codex = "latest"
 aws-cli = { version = "2.40.0", symlink_bins = "true" }
 pnpm = "12.18.0"
 "npm:taze" = "latest"
+
+[settings]
+# [skills]（宣言した agent skill の取得）が experimental のため。
+experimental = true
+
+# Claude Code skills。`mise install` で取得し `mise run skills-sync`（= mise skills sync -g）で ~/.claude/skills へ symlink する。
+# path は省略時 skills/<name>、ref は省略時デフォルトブランチ。
+# 自作 skill はここではなく、リポジトリの skills/ を mise.toml の [dotfiles] で直接 symlink する（編集を push せず即反映するため）。
+[skills.playwright-cli]
+source = "github:microsoft/playwright-cli"
+
+[skills.skill-creator]
+source = "github:anthropics/skills"
+
+[skills.vitest]
+source = "github:antfu/skills"
+
+[skills.pnpm]
+source = "github:antfu/skills"
+
+[skills.tsdown]
+source = "github:rolldown/tsdown"
+
+[skills.composition-patterns]
+source = "github:vercel-labs/agent-skills"
+
+[skills.react-best-practices]
+source = "github:vercel-labs/agent-skills"
+
+[skills.cloudflare]
+source = "github:cloudflare/skills"
+
+[skills.durable-objects]
+source = "github:cloudflare/skills"
+
+[skills.web-perf]
+source = "github:cloudflare/skills"
+
+[skills.workers-best-practices]
+source = "github:cloudflare/skills"
+
+[skills.wrangler]
+source = "github:cloudflare/skills"
+
+[skills.empirical-prompt-tuning]
+source = "github:mizchi/skills"
+path = "empirical-prompt-tuning"
+
+[skills.hono]
+source = "github:honojs/skills"
+
+[skills.shadcn]
+source = "github:shadcn/ui"
+
+[skills.modern-web-guidance]
+source = "github:GoogleChrome/modern-web-guidance"
