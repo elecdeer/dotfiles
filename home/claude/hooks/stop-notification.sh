@@ -1,5 +1,10 @@
 #!/bin/bash
 
+# Desktop アプリは自前で完了通知を出すため、二重通知を避けて CLI のときだけ通知する
+if [ "$CLAUDE_CODE_ENTRYPOINT" = "claude-desktop" ]; then
+  exit 0
+fi
+
 # StopフックはStdinからJSONを受け取る
 INPUT=$(cat)
 
