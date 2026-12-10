@@ -1,23 +1,22 @@
 ---
 name: gemini-proofread
-description: Gemini API の無料枠（既定モデル gemini-4-hydrogen）で日本語の文章を添削し、japanese-tech-writing の規範に沿った指摘一覧を得る。Claude は指摘を精査して採否を付けて提示し、ユーザーが採用したものだけをファイルに反映する。「Gemini で添削して」「Gemini にレビューさせて」「Gemini に校正させて」「セカンドオピニオンで文章を見て」と言われたときに使う。
+description: Antigravity CLI（agy）の無料プランで Gemini（既定モデル gemini-4-hydrogen-medium）に日本語の文章を添削させ、japanese-tech-writing の規範に沿った指摘一覧を得る。Claude は指摘を精査して採否を付けて提示し、ユーザーが採用したものだけをファイルに反映する。「Gemini で添削して」「Gemini にレビューさせて」「Gemini に校正させて」「セカンドオピニオンで文章を見て」と言われたときに使う。
 ---
 
 # Gemini で文章を添削する
 
-Gemini API を curl で呼び出し、日本語の文章を `japanese-tech-writing` の規範に沿って添削させる。Gemini の指摘はそのまま採用せず、Claude が精査してから提示する。
+Antigravity CLI（`agy`）を非対話モードで呼び出し、日本語の文章を `japanese-tech-writing` の規範に沿って Gemini に添削させる。Gemini の指摘はそのまま採用せず、Claude が精査してから提示する。
 
 ## 前提
 
-- AI Studio で発行した無料枠の API キーが 1Password に保存されていること。参照先の既定は `op://Personal/proofread-skill/credential` で、環境変数 `GEMINI_PROOFREAD_OP_REF` で変えられる。
-- `op`、`curl`、`jq` が使えること。
-- `op read` で 1Password の承認を求められることがある。応答待ちで止まって見えても、すぐに失敗と判断しない。
+- `agy` コマンド（mise の `agy`）が入っていること。
+- この端末で、個人の Google アカウントで `agy` にログイン済みであること。資格情報は端末ごとに OS のキーチェーンに保存され、他の端末には同期されない。文章を外部に送りたくない端末（仕事用 PC など）では `agy` にログインしないことで、この skill を使えなくしている。
 
-Gemini CLI は使わない。Gemini CLI の Google ログインによる無料枠は廃止され（Antigravity へ移行）、CLI の無料 API キー枠は Flash モデルに限られるため。
+Gemini CLI と Gemini API の無料 API キーは使わない。Gemini CLI の Google ログインによる無料枠は廃止され（Antigravity へ移行）、Gemini API の無料枠は混雑で 503 になりやすいため。
 
 ## Bundled Scripts
 
-- **proofread.sh** - 規範と行番号付きの対象文章からリクエストを組み立てて Gemini API に送り、指摘一覧（Markdown）を標準出力に出す。
+- **proofread.sh** - 規範と行番号付きの対象文章からプロンプトを組み立てて `agy -p` に渡し、指摘一覧（Markdown）を標準出力に出す。`agy` のツールはすべて deny にし、空の一時ディレクトリで実行する。
 
 ```bash
 # ファイルを添削する
@@ -29,16 +28,14 @@ cat draft.md | <SKILL_DIR>/scripts/proofread.sh
 # 重視する観点を足す
 <SKILL_DIR>/scripts/proofread.sh --focus "冗長な表現を重点的に" path/to/draft.md
 
-# モデルを変える（環境変数 GEMINI_PROOFREAD_MODEL でも指定できる）
-<SKILL_DIR>/scripts/proofread.sh --model gemini-3.5-flash path/to/draft.md
+# モデルを変える（環境変数 GEMINI_PROOFREAD_MODEL でも指定できる。一覧は agy models）
+<SKILL_DIR>/scripts/proofread.sh --model gemini-4-hydrogen-high path/to/draft.md
 
-# API を呼ばずにリクエスト JSON だけ確認する
+# Gemini に送らずにプロンプトだけ確認する
 <SKILL_DIR>/scripts/proofread.sh --dry-run path/to/draft.md
 ```
 
-混雑（503）やレート制限（429）のときは、間隔を空けて最大 3 回まで再試行する。それでも失敗したら `gemini-3.5-flash`（環境変数 `GEMINI_PROOFREAD_FALLBACK_MODEL` で変更可、空文字で無効）に切り替えて呼び直し、切り替えたことを stderr に出す。切り替えが起きたら、どのモデルの指摘かをユーザーに伝える。
-
-再試行の待ち時間を含めると数分かかることがあるので、Bash の timeout は 600000 ms にする。
+応答には数十秒かかる。未ログインの端末では認証待ちで最大 60 秒ほど止まるので、Bash の timeout は 300000 ms にする。
 
 ## Workflow
 
@@ -53,7 +50,6 @@ cat draft.md | <SKILL_DIR>/scripts/proofread.sh
 
 ## エラー時
 
-- 1Password から API キーを読めない: 参照先が違うか、1Password がロックされている。エラー文を示してユーザーに確認する。
-- 切り替え先でも 503 / 429 で失敗した: 無料枠の上限か混雑。時間を置くか、`--model` で別のモデルを試すかをユーザーに尋ねる。
-- モデルが見つからない（404）、無料枠で使えない: エラー文を示し、別のモデルを使うかをユーザーに尋ねる。
-- 本文がない（`finishReason` が `SAFETY` など）: 理由を示してユーザーに判断を仰ぐ。
+- 「この端末では agy にログインしていないため、gemini-proofread は使えません」（exit 3）: 文章を外部に送らない端末である可能性が高い。Claude はログイン URL を開いたり、ログインを勧めたりしてはならない。この端末では Gemini での添削を使えないことだけを伝え、必要なら Claude 自身が `japanese-tech-writing` に沿って添削するかを尋ねる。
+- クォータ超過: 無料プランの割り当ては週単位。残量は `agy usage` で確認できる。時間を置くかをユーザーに尋ねる。
+- モデルが見つからない: `agy models` で使えるモデルを確認し、別のモデルを使うかをユーザーに尋ねる。

@@ -59,6 +59,7 @@ codex = "latest"
 aws-cli = { version = "2.40.0", symlink_bins = "true" }
 pnpm = "12.18.0"
 "npm:taze" = "latest"
+agy = "1.5.27"
 
 [settings]
 # [skills]（宣言した agent skill の取得）が experimental のため。
