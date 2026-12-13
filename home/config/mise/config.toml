@@ -116,3 +116,6 @@ source = "github:shadcn/ui"
 
 [skills.modern-web-guidance]
 source = "github:GoogleChrome/modern-web-guidance"
+
+[skills.gh-stack]
+source = "github:github/gh-stack"
