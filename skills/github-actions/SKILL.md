@@ -180,7 +180,7 @@ organization internal なパッケージ（`@your-org/package-name` 等）を Gi
 - **workspace 内のパッケージで `.npmrc` をパッケージのディレクトリに置いても読まれない。** pnpm はワークスペースのルートの `.npmrc`（とユーザーの `~/.npmrc`）しか読まないので、トークンが送られず `401 authentication token not provided` になる（pnpm 12 で確認）。
 - `pnpm config get '//<host>/:_authToken'` は、実際に使われる認証情報を正しく表示しないことがある。トークンが送られるかを確かめるときは、Authorization ヘッダーを記録するだけのローカルのダミー registry に向けて実際にリクエストする。
 - prerelease のバージョン（`0.0.0-...` など）を publish するときは `--tag` の指定が必須。
-- jactionlint の `use-trusted-publishing`（npm の trusted publishing を勧める指摘）は GitHub Packages では誤検知になる。GitHub Packages は trusted publishing に対応しておらず、`GITHUB_TOKEN` は長期間有効な認証情報でもない。理由を書いたうえで `.github/actionlint.yaml` の `paths.<file>.ignore` で抑える。
+- arbitre の `use-trusted-publishing`（npm の trusted publishing を勧める指摘）は GitHub Packages では誤検知になる。GitHub Packages は trusted publishing に対応しておらず、`GITHUB_TOKEN` は長期間有効な認証情報でもない。理由を書いたうえで `.github/arbitre.yaml` の `paths.<file>.ignore` で抑える。
 
 ### 7. pnpm のセットアップ: バージョンに応じてアクションを選ぶ
 
@@ -259,20 +259,20 @@ fi
     echo "version=$VERSION" >> $GITHUB_OUTPUT
 ```
 
-### 11. 書いた・直したワークフローは jactionlint で検査する
+### 11. 書いた・直したワークフローは arbitre で検査する
 
-ワークフローを作成・変更したら、コミット前に `jactionlint`（[jdx/jactionlint](https://github.com/jdx/jactionlint)、rhysd/actionlint のフォーク）を実行する。構文・`${{ }}` 式の型・`uses:` の入力/出力・reusable workflow の整合性に加え、スクリプトインジェクションや権限過多などのセキュリティチェックも行う。
+ワークフローを作成・変更したら、コミット前に `arbitre`（[jdx/arbitre](https://github.com/jdx/arbitre)、rhysd/actionlint のフォークである jactionlint の後継）を実行する。構文・`${{ }}` 式の型・`uses:` の入力/出力・reusable workflow の整合性に加え、スクリプトインジェクションや権限過多などのセキュリティチェックも行う。
 
 ```bash
 # リポジトリ内の .github/workflows/*.yml をまとめて検査
-jactionlint
+arbitre
 
 # 指定ファイルだけ検査
-jactionlint .github/workflows/ci.yml
+arbitre .github/workflows/ci.yml
 ```
 
 - エラーは指摘どおり直す。意図的に許容する場合のみ、理由を添えて ignore する
-- `actionlint` ではなく `jactionlint` コマンドを使う
+- `actionlint` や旧名の `jactionlint` ではなく `arbitre` コマンドを使う
 
 ---
 
@@ -281,7 +281,7 @@ jactionlint .github/workflows/ci.yml
 ### セキュリティ
 
 - [ ] アクションは SHA でピン留め（`pinact` で管理）
-- [ ] `jactionlint` がエラーなしで通る
+- [ ] `arbitre` がエラーなしで通る
 - [ ] `permissions` は最小権限で明示
 - [ ] `run:` 内に `${{ }}` 式を書いていない（`env:` を使う）
 - [ ] シークレットはハードコードしていない
