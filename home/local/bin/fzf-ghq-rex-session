@@ -1,0 +1,43 @@
+#!/usr/bin/env zsh
+# リポジトリを選択（未取得ならclone）し、リポジトリ名のRexセッションで開く
+
+setopt local_options
+unsetopt xtrace
+
+bin_dir="${0:A:h}"
+ghq_root=$(gdn repo root) || exit 1
+repo_list_script="${FZF_GHQ_LIST_SCRIPT:-${bin_dir:h:h:h}/hanger/plugins/fzf-ghq-search/fzf-ghq-list}"
+
+selected=$(
+  export GDN_ROOT="$ghq_root"
+  export FZF_GHQ_LIST_SCRIPT="$repo_list_script"
+  "$repo_list_script" \
+    | fzf --prompt="repository > " --ansi \
+        --no-sort \
+        --reverse \
+        --border \
+        --delimiter $'\t' \
+        --with-nth 3,4 \
+        --nth 1 \
+        --bind 'change:reload("$FZF_GHQ_LIST_SCRIPT" {q})' \
+        --preview 'case {2} in __GDN_CLONE__:*) printf "%s\n" {2} | sed "s/^__GDN_CLONE__:/gdn repo clone /" ;; *) if [[ -f "$GDN_ROOT"/{2}/README.md ]]; then bat --color=always --style=numbers "$GDN_ROOT"/{2}/README.md; else lsd -1 --icon=always --color=always "$GDN_ROOT"/{2}; fi ;; esac' \
+        --preview-window=right:50% \
+    | cut -f2
+)
+
+# Rexは異常終了した直後のペインを閉じずに残すため、キャンセルは正常終了として扱う
+[[ -z "$selected" ]] && exit 0
+
+if [[ "$selected" == __GDN_CLONE__:* ]]; then
+  clone_target="${selected#__GDN_CLONE__:}"
+  [[ -z "$clone_target" ]] && exit 0
+  session_cwd=$(gdn repo clone "$clone_target") || exit 1
+  [[ -z "$session_cwd" ]] && exit 1
+  session_label="${session_cwd:t}"
+else
+  session_cwd="$ghq_root/$selected"
+  session_label="${selected:t}"
+  [[ "$session_label" == '$root' ]] && session_label="${selected:h:t}"
+fi
+
+"$bin_dir/rex-session-open" "$session_label" "$session_cwd" >/dev/null

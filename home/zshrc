@@ -81,7 +81,8 @@ function fzf-z-search() {
 zle -N fzf-z-search
 bindkey '^o' fzf-z-search
 
-if [[ -z "$HERDR_ENV" ]]; then
+# herdr / Rex では ctrl+q をマルチプレクサ側で受ける
+if [[ -z "$HERDR_ENV" && -z "$REX_BLOCK" ]]; then
     function zle-gwt() {
         gwt
         zle reset-prompt
