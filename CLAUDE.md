@@ -50,8 +50,8 @@ curl https://mise.run | sh          # install mise
 git clone <repo> ~/.dotfiles && cd ~/.dotfiles
 mise dotfiles apply                 # place dotfiles (creates ~/.config/mise/config.toml symlink)
 mise install                        # install tools
-mise run skills-install              # apm.yml から ~/.claude/skills へ Claude Code skills をデプロイ
 mise run setup-agents-skills        # ~/.agents/skills -> ~/.claude/skills
+mise run skills-sync                # [skills] の外部 Claude Code skills を ~/.claude/skills へ symlink
 mise run gh-extensions-install      # gh extension（gh-stack 等）をインストール（要 gh auth login）
 mise bootstrap macos defaults apply # (macOS) mise.toml の defaults（ウインドウ配置の ⌃⌥⌘ ショートカット等）を適用
 mise bootstrap packages apply       # (optional) system packages
@@ -70,7 +70,7 @@ mise bootstrap packages apply       # (optional) system packages
 ### Package Management Layers
 1. **mise** (`home/config/mise/config.toml`) - CLI tools and runtimes (bat, fd, ripgrep, fzf, gh, Node.js, Deno, Bun 等)
 2. **sheldon** (`templates/sheldon-plugins.toml.tera`) - Zsh plugins with deferred loading
-3. **apm** (`home/apm/apm.yml` / `skills/`) - Claude Code skills。`apm.yml` 自体は `home/apm` → `~/.apm` の symlink-each で配置する（`apm install --global` が `~/.apm/apm.yml` を参照する仕様のため）。外部 skill は GitHub リポジトリを直接参照し、自作 skill は `skills/` 配下でこのリポジトリ自身（`elecdeer/dotfiles`）を配布元として自己参照する。`apm install --global --target claude` で `~/.claude/skills/` へ直接デプロイされ、skill の実体は `home/` の symlink 機構を経由しない。
+3. **mise [skills]** (`home/config/mise/config.toml` の `[skills]`) - 外部 Claude Code skills（GitHub リポジトリのみ対応、experimental）。`mise install` で取得し `mise skills sync -g`（`mise run skills-sync`）で `~/.claude/skills/` へ symlink する。自作 skill は `skills/` 配下に置き、`mise.toml` の `[dotfiles]` で `~/.claude/skills` へ symlink-each 配置する。GitHub リポジトリ以外（gist 等）の外部 skill はライセンスを確認して `skills/` へコピーする。
 
 ### Custom Plugins
 Located in `hanger/plugins/`（`[dotfiles]` に載せず、テンプレートから `{{ vars.repo_root }}/hanger/plugins/...` として絶対パス参照する）:

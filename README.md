@@ -29,11 +29,11 @@ mise dotfiles apply
 # 5. CLI ツール・ランタイムを導入（tools 設定が配置された後に実行）
 mise install
 
-# 6. Claude Code skills を apm.yml から ~/.claude/skills へデプロイ
-mise run skills-install
-
-# 7. ~/.agents/skills -> ~/.claude/skills の symlink を作成
+# 6. ~/.agents/skills -> ~/.claude/skills の symlink を作成
 mise run setup-agents-skills
+
+# 7. [skills] で宣言した Claude Code skills を ~/.claude/skills へ symlink（自作 skill は手順 4 で配置済み）
+mise run skills-sync
 
 # 8. （macOS）ウインドウ配置に ⌃⌥⌘ 系ショートカットを割り当て（Karabiner で英数ホールド + F 全体 / ←→ 左右半分 / ↑↓ 上下のディスプレイへ移動 / C 中央 / R 前のサイズ）
 mise bootstrap macos defaults apply   # mise.toml の [[bootstrap.macos.defaults_entries]]
@@ -71,7 +71,7 @@ mise dotfiles apply
 # 3. home/config/mise/config.toml のツールが変わった場合
 mise install
 
-# 4. home/apm/apm.yml や skills/ が変わった場合
+# 4. 外部 skill を最新化する場合、または [skills] を変えた場合
 mise run skills-update
 ```
 
@@ -110,25 +110,33 @@ system ライブラリ等が必要な場合は `mise.toml` の `[bootstrap.packa
 
 ## Claude Code skills について
 
-[APM (Agent Package Manager)](https://microsoft.github.io/apm/) で管理する。
+外部 skill と自作 skill を別の仕組みで `~/.claude/skills/` へ symlink する。
 
-- 依存関係の定義: `home/apm/apm.yml`（`~/.apm/apm.yml` へ symlink-each で配置。`apm install --global` が参照するパスのため）
-- 外部 skill は GitHub リポジトリを直接参照し、自作 skill は `skills/` 配下に置いた上でこのリポジトリ自身
-  （`elecdeer/dotfiles`）を配布元として自己参照する
-- `apm install --global --target claude` で `~/.claude/skills/` へ直接デプロイされる
-  （`home/` の symlink 機構は経由しない）
+- 外部 skill: `home/config/mise/config.toml` の `[skills]`（mise の declared skills。experimental）で宣言する。
+  `mise install` で取得し、`mise skills sync -g` で取得先を指す symlink を張る。
+- 自作 skill: リポジトリの `skills/<name>/` を `mise.toml` の `[dotfiles]` で symlink-each 配置する。
+  編集は push せずにそのまま反映される。
+- mise は自分の張った symlink 以外に触れないため、両者は同じディレクトリに共存できる。
 
 ### skills の更新
 
 ```zsh
-mise run skills-update   # apm.yml の #main 参照先を最新化し ~/.claude/skills へ再デプロイ
+mise run skills-update   # [skills] の ref の最新 commit を取得し ~/.claude/skills へ再 link
 ```
 
 ### 新しい外部 skill を追加する
 
-`apm.yml` の `dependencies.apm` に `owner/repo/skills/<name>` 形式で追記し、`mise run skills-install` を実行する。
+`home/config/mise/config.toml` に `[skills.<name>]` を追記し、`mise run skills-sync` を実行する。
+`path` は省略すると `skills/<name>`、`ref` は省略するとデフォルトブランチになる。
+
+```toml
+[skills.web-design-guidelines]
+source = "github:vercel-labs/agent-skills"
+```
+
+gist など GitHub リポジトリ以外の skill は `[skills]` で扱えないため、ライセンスを確認した上で `skills/` へコピーする
+（`skills/japanese-tech-writing` は Unlicense の gist から取り込んだもの）。
 
 ### 自作 skill を追加する
 
-`skills/<name>/SKILL.md` を新規作成してコミット・push し、`apm.yml` の `dependencies.apm` に
-`elecdeer/dotfiles/skills/<name>#main` を追記した上で `mise run skills-install` を実行する。
+`skills/<name>/SKILL.md` を作成し、`mise dotfiles apply` を実行する。

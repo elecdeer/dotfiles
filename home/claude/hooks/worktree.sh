@@ -12,21 +12,22 @@ WorktreeCreate)
   WT_NAME=$(printf '%s' "$INPUT" | jq -r '.name')
 
   # ローカルの main は未 push のコミットや古い状態を含みうるため、
-  # 新規ブランチは origin のデフォルトブランチから切る
+  # 新規ブランチは origin のデフォルトブランチから切る。
+  # origin が無い・fetch できない場合でも worktree 作成自体は止めない。
   BASE_ARGS=()
   BRANCH_EXISTED=false
   if git show-ref --verify --quiet "refs/heads/$WT_NAME"; then
     BRANCH_EXISTED=true
-  else
+  elif git remote get-url origin >/dev/null 2>&1; then
     BASE_REF=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null) || BASE_REF="origin/main"
-    # fetch に失敗してもオフライン時は手元の origin/* で続行する
-    git fetch --quiet origin "${BASE_REF#origin/}" >&2 || true
-    if git rev-parse --verify --quiet "$BASE_REF^{commit}" >/dev/null; then
+    git fetch --quiet origin "${BASE_REF#origin/}" >&2 || echo "warning: git fetch origin ${BASE_REF#origin/} failed" >&2
+    if git rev-parse --verify --quiet "refs/remotes/$BASE_REF^{commit}" >/dev/null; then
       BASE_ARGS=(--base "$BASE_REF")
     fi
   fi
 
   # gdn wt switch はworktreeの絶対パスのみをstdoutに出力する
+  # /bin/bash 3.2 では set -u 下で空配列の "${arr[@]}" が unbound 扱いになるため +展開で回避する
   WT_ABS_PATH=$(gdn wt switch ${BASE_ARGS[@]+"${BASE_ARGS[@]}"} "$WT_NAME")
 
   if [ -z "$WT_ABS_PATH" ]; then
