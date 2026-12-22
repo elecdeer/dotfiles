@@ -1,6 +1,6 @@
 # Claude Command: Commit
 
-This command helps you create well-formatted commits with conventional commit messages and emoji.
+This command helps you create well-formatted commits with conventional commit messages.
 
 ## Usage
 
@@ -93,9 +93,9 @@ Add steps for macOS installation and troubleshooting section.
 ```
 
 ```
-BREAKING CHANGE: remove deprecated API endpoints
+feat(api)!: remove deprecated v1 endpoints
 
-The v1 API endpoints have been removed. Please migrate to v2 API.
+BREAKING CHANGE: the v1 API endpoints have been removed. Migrate to the v2 API.
 ```
 
 ## Guidelines
