@@ -98,7 +98,13 @@ function gwt() {
     return
   fi
 
-  # 非herdr: インラインでworktreeを選択
+  # Rex内ではRexのセッションで開く。herdr内でREX_BLOCKが残っている場合に備えて判定はherdrを先にする
+  if [[ -n "$REX_BLOCK" ]]; then
+    GWT_PLUGIN_DIR="$_gwt_plugin_dir" gwt-rex-session "$PWD"
+    return
+  fi
+
+  # 非herdr/非Rex: インラインでworktreeを選択
   local selected_worktree selected_path selected_line
   selected_line=$("$_gwt_plugin_dir/gwt-select" "$PWD") || return
   selected_worktree=$(echo "$selected_line" | cut -f1)

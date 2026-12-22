@@ -23,6 +23,8 @@ function _gwt_enter_main() {
 
   if [[ -n "$HERDR_ENV" ]]; then
     herdr pane split --current --direction right --ratio 0.5 --cwd "$resolved_path" --no-focus >/dev/null 2>&1
+  elif [[ -n "$REX_BLOCK" ]]; then
+    rex split -b "$REX_BLOCK" --split=right --ratio 50 --focus=false -c "$resolved_path" >/dev/null 2>&1
   fi
 
   if [[ "$wt_status" == "mise-diff-needed" ]]; then

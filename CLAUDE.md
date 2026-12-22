@@ -82,6 +82,7 @@ Located in `hanger/plugins/`（`[dotfiles]` に載せず、テンプレートか
 - Shell layers: `home/zshenv` → `home/zprofile` → `home/zshrc`
 - Git configuration with 1Password SSH signing
 - Git abbreviations in `home/config/zsh-abbr/user-abbreviations`
+- Rex の設定は `home/config/rex/init.lua`（キー割り当てとアクションのみ。外観・フォント・Quick Terminal は init.lua に書けずアプリの Settings で持つ）。ポップアップから呼ぶスクリプトは `home/local/bin/*rex*` にあり、表示の切り替えにはアプリ側で Remote Control を有効にする必要がある
 - Karabiner-Elements の設定は `home/karabiner/`（`~/.config/karabiner` をディレクトリごと symlink。ファイル単位の symlink だと変更検知されないため `home/config` 配下には置かない）
 - Performance optimizations: deferred plugin loading, intelligent completion caching
 

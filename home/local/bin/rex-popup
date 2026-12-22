@@ -1,0 +1,11 @@
+#!/usr/bin/env zsh
+# init.lua のポップアップ用ラッパー。失敗したとき、メッセージを読む前にポップアップが閉じるのを防ぐ
+# Usage: rex-popup <command> [args...]
+
+"$@"
+exit_status=$?
+if (( exit_status != 0 )); then
+  print -u2 "\n終了コード $exit_status。何かキーを押すと閉じます。"
+  read -k1 -s
+fi
+exit 0

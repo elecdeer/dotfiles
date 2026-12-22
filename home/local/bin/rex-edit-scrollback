@@ -1,0 +1,15 @@
+#!/usr/bin/env zsh
+# ペインのスクロールバックをエディタで開く
+# Usage: rex-edit-scrollback <block_id>
+
+block_id="$1"
+if [[ -z "$block_id" ]]; then
+  print -u2 "Usage: rex-edit-scrollback <block_id>"
+  exit 2
+fi
+
+tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/rex-scrollback.XXXXXX") || exit 1
+trap 'rm -rf -- "$tmpdir"' EXIT
+
+"${REX_BIN_PATH:-rex}" capture -b "$block_id" --trim --unwrap > "$tmpdir/scrollback.txt" || exit 1
+${=EDITOR:-vi} "$tmpdir/scrollback.txt"

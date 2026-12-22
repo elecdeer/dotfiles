@@ -1,0 +1,29 @@
+#!/usr/bin/env zsh
+# worktreeを選択し、「リポジトリ名/worktree名」のRexセッションで開く
+# Usage: gwt-rex-session [cwd]
+
+setopt local_options
+unsetopt xtrace
+
+bin_dir="${0:A:h}"
+cwd="${1:-$PWD}"
+gwt_plugin_dir="${GWT_PLUGIN_DIR:-${bin_dir:h:h:h}/hanger/plugins/gwt}"
+
+# Rexは異常終了した直後のペインを閉じずに残すため、キャンセルは正常終了として扱う
+selected_line=$("$gwt_plugin_dir/gwt-select" "$cwd") || exit 0
+[[ -z "$selected_line" ]] && exit 0
+
+worktree_name=$(printf '%s' "$selected_line" | head -1 | cut -f1)
+selected_path=$(printf '%s' "$selected_line" | head -1 | cut -f2)
+[[ -z "$worktree_name" ]] && exit 1
+
+# worktree名だけだとブランチ名が被る別リポジトリのセッションと区別できないため、リポジトリ名を前置する
+repo_git_common_dir=$(git -C "$cwd" rev-parse --path-format=absolute --git-common-dir) || exit 1
+session_label="${repo_git_common_dir:h:t}/${worktree_name}"
+
+if [[ -z "$selected_path" || "$selected_path" == __BASE__:* ]]; then
+  enter_command="GWT_PLUGIN_DIR=${(q)gwt_plugin_dir} source ${(q)gwt_plugin_dir}/gwt-enter ${(q)worktree_name} ${(q)selected_path}"
+  "$bin_dir/rex-session-open" "$session_label" "$cwd" "$enter_command" >/dev/null
+else
+  "$bin_dir/rex-session-open" "$session_label" "$selected_path" >/dev/null
+fi

@@ -34,7 +34,7 @@ function fzf-ghq-search() {
   fi
 }
 
-if [[ -z "$HERDR_ENV" ]]; then
+if [[ -z "$HERDR_ENV" && -z "$REX_BLOCK" ]]; then
   zle -N fzf-ghq-search
   bindkey $'\e[113;7u' fzf-ghq-search
 fi

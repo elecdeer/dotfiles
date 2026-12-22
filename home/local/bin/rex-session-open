@@ -1,0 +1,50 @@
+#!/usr/bin/env zsh
+# 同名のRexセッションがあれば表示し、なければ作成して表示する
+# Usage: rex-session-open <label> <cwd> [initial_command]
+#   initial_command なし: 左右2ペインで作成する
+#   initial_command あり: 1ペインで作成し、そのシェルでコマンドを実行する（分割はコマンド側に任せる）
+# stdout: セッションID
+# exit 3: セッションは用意できたが、アプリの表示を切り替えられなかった
+
+setopt local_options
+unsetopt xtrace
+
+rex_bin="${REX_BIN_PATH:-rex}"
+label="$1"
+cwd="$2"
+initial_command="${3:-}"
+
+if [[ -z "$label" || -z "$cwd" ]]; then
+  print -u2 "Usage: rex-session-open <label> <cwd> [initial_command]"
+  exit 2
+fi
+
+sessions=$("$rex_bin" api call session.list '{}') || exit 1
+session_id=$(jq -r --arg label "$label" 'first(.sessions[]? | select(.label == $label) | .session_id) // empty' <<<"$sessions") || exit 1
+
+if [[ -z "$session_id" ]]; then
+  # rex new のあとに rex split すると途中で失敗したとき半端なセッションが残るため、1回のAPI呼び出しで作る
+  request=$(jq -cn --arg label "$label" --arg cwd "$cwd" --arg command "$initial_command" '
+    def shell($options): {block: {flavor: "com.superlogical.terminal.shell", options: ({cwd: $cwd} + $options)}};
+    {
+      label: $label,
+      initial_windows: [{
+        layout: (
+          if $command != "" then shell({initial_input: ($command + "\r")})
+          else {split: {direction: "horizontal", ratio: 0.5, before: shell({}), after: shell({})}}
+          end
+        )
+      }]
+    }') || exit 1
+  created=$("$rex_bin" api call session.create "$request") || exit 1
+  session_id=$(jq -r '.session_id // empty' <<<"$created")
+  [[ -z "$session_id" ]] && exit 1
+fi
+
+print -r -- "$session_id"
+
+if ! "$rex_bin" do session.select "session_id=$session_id" >/dev/null; then
+  print -u2 "セッション「$label」は用意できましたが、表示を切り替えられませんでした。"
+  print -u2 "Rex の Settings > General > Client Info > Remote Control が有効か確認してください。"
+  exit 3
+fi
