@@ -28,11 +28,8 @@ description: >
 # ファイルを直接更新してピン留め（最もよく使う）
 pinact run .github/workflows/your-workflow.yml
 
-# 引数なしで .github/workflows/ 配下を全て処理
+# 引数なしで .github/workflows/ 配下とコンポジットアクションの action.yml を全て処理
 pinact run
-
-# コンポジットアクションも対象に含める場合はパスを明示
-pinact run .github/workflows/ .github/actions/
 
 # -u: 全アクションを最新バージョンに更新しつつピン留め
 pinact run -u .github/workflows/your-workflow.yml
@@ -128,7 +125,7 @@ runs-on: ubuntu-latest
     GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     PR_NUMBER: ${{ github.event.pull_request.number }}
   run: |
-    SHA=$(gh api repos/${{ github.repository }}/pulls/$PR_NUMBER --jq '.head.sha')
+    SHA=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.head.sha')
     echo "sha=$SHA" >> $GITHUB_OUTPUT
 
 # ✅ github-script を使うべき例（複数APIを使ったフロー制御）
@@ -300,7 +297,7 @@ jactionlint .github/workflows/ci.yml
 
 ### 効率化・UX
 
-- [ ] 軽量ジョブは `ubuntu-latest-slim` を使う
+- [ ] 軽量ジョブは `ubuntu-slim` を使う
 - [ ] 依存関係はキャッシュ（`setup-node` の `cache: pnpm` 等）
 - [ ] 並列実行できるジョブを不要に直列にしていない
 - [ ] 繰り返すセットアップはコンポジットアクション（`.github/actions/`）にまとめる（再利用可能ワークフローより優先）
@@ -411,12 +408,12 @@ jobs:
 
 ### パターン2: ジョブ間でデータを引き渡す（outputs）
 
-outputs を使うジョブは軽量なので `ubuntu-latest-slim` でよい。
+outputs を使うジョブは軽量なので `ubuntu-slim` でよい。
 
 ```yaml
 jobs:
   get-version:
-    runs-on: ubuntu-latest-slim
+    runs-on: ubuntu-slim
     outputs:
       version: ${{ steps.set-version.outputs.version }}
     steps:
