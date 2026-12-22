@@ -16,7 +16,7 @@ This skill provides a comprehensive workflow for creating GitHub Pull Requests u
 
 ### 1. Analyze Changes
 
-Run `analyze_branch_changes.sh` to collect branch information:
+Run `analyze_branch_changes.sh` to collect branch information. Before the analysis it updates the local default branch from origin: with `git pull --ff-only` in the worktree that has it checked out, otherwise with `git fetch`. If the update fails, it prints a warning and the base may be out of date.
 
 ```bash
 # Auto-detect base branch
@@ -129,11 +129,6 @@ After creation, report the PR URL printed by `gh` to the user. The PR stays a dr
 
 ## Important Guidelines
 
-- Follow project's PR template and conventions
-- Be concise and accurate
-- Only include information about actual changes made
-- Use appropriate commit message conventions when referencing commits
-- Ensure title is descriptive and follows project conventions
 - **Do NOT remove unchecked checkboxes** from PR template - keep all checkboxes as they are
 - **Do NOT modify or alter existing checklist items** from PR template - preserve all checklist content exactly as written
 - **Do NOT remove HTML comments** from PR template - preserve all comments as they provide guidance
