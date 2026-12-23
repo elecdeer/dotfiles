@@ -157,3 +157,7 @@ bind_text("alt+[IntlYen]", "\\") -- JIS 配列の option+¥
 -- zshrc の bindkey（単語移動）に合わせる。Rex の既定は別のキーを送る
 bind_text("alt+left", "\27[1;3D")
 bind_text("alt+right", "\27[1;3C")
+
+-- どのアプリからでも Rex を表示し、前面にあれば隠す。
+-- 物理キー名は US 配列のもので、JIS では ctrl+@ にあたる。このアクションは他のアプリが前面でも効く。
+rex.bind("ctrl+[BracketLeft]", "client.visibility.toggle")

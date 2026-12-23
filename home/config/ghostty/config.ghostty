@@ -140,7 +140,8 @@ macos-option-as-alt = true
 keybind = option+right=csi:1;3C
 keybind = option+left=csi:1;3D
 
-keybind = global:ctrl+bracket_left=toggle_quick_terminal
+# JIS の ctrl+@ は Rex の表示切り替えに使う（home/config/rex/init.lua）。Ghostty に戻すときは Rex 側を外して有効にする
+# keybind = global:ctrl+bracket_left=toggle_quick_terminal
 quick-terminal-position = "bottom"
 quick-terminal-screen = "main"
 quick-terminal-autohide = false
